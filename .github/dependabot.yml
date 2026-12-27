@@ -4,10 +4,11 @@ version: 2
 # O Dependabot só aplica esta configuração aos *security updates* (agrupamento,
 # prefixo de commit, limites) quando `target-branch` está ausente — e security
 # updates sempre miram a branch default do repositório, independentemente do que
-# for configurado aqui. Como o fluxo do projeto é feature -> develop -> main
-# (ver RELEASE.md), PRs do Dependabot nascem em `main` e precisam ser refeitos
-# na `develop` à mão — a menos que a branch default do repositório mude para
-# `develop`, o que faria todos eles já nascerem no lugar certo.
+# for configurado aqui. Desde 27/12/2026 a branch default do repositório é a
+# `develop` (decisão do dono): os PRs do Dependabot nascem na branch de
+# integração e seguem o fluxo feature -> develop -> main (ver RELEASE.md) —
+# a `main` segue como produção, recebendo código apenas via PR de release
+# (exceção: hotfix). Nenhum back-merge manual de dependabot é mais necessário.
 
 updates:
   # Cliente (Vue + Vite) — raiz do repositório
