@@ -41,6 +41,21 @@ updates:
       - dependency-name: zod
         update-types:
           - version-update:semver-major
+      # O major do `typescript` fica ignorado pelo mesmo padrão do zod, com um
+      # acoplamento EXTERNO aos grupos: `typescript-eslint` (transitiva, dep de
+      # `@vue/eslint-config-typescript`) declara `peer typescript
+      # ">=4.8.4 <6.1.0"` — TETO, não piso. O CI do #240 provou os dois lados:
+      # o `npm ci` só resolve SOBRESCREVENDO o peer (warn ERESOLVE: TS 7.1.2
+      # contra o teto do `@typescript-eslint/utils@8.77.0`) e o job de cliente
+      # morre depois com `ERR_PACKAGE_PATH_NOT_EXPORTED: './lib/tsc'` — o TS 7
+      # (port Go) nem exporta o subpath que o tooling do cliente importa.
+      # Remover este ignore junto com o do zod quando o vee-validate v5
+      # estabilizar e subir a onda em par: `@vue/eslint-config-typescript` e
+      # compilador no MESMO PR. O servidor não tem essa amarra e já está no
+      # TS 7 (#96).
+      - dependency-name: typescript
+        update-types:
+          - version-update:semver-major
     groups:
       # Toolchain de lint: sobe junto ou não sobe. `eslint-plugin-oxlint` declara
       # peer `oxlint@~<mesma minor>` a partir da 1.76, então separar os dois
@@ -60,14 +75,11 @@ updates:
       # eles são no-op; se voltarem a funcionar, capturam o `eslint-plugin-*`
       # que for adicionado sem que ninguém lembre de editar este arquivo.
       #
-      # `typescript` NÃO entra aqui, mas guarda um acoplamento a registrar:
-      # `typescript-eslint` (transitiva, dep de `@vue/eslint-config-typescript`)
-      # declara `peer typescript ">=4.8.4 <6.1.0"` — TETO, não piso. O servidor
-      # já está em TS 7 (#96); quando a oferta chegar ao cliente (hoje ~5.9.3),
-      # subir o compilador sozinho pode não resolver, e a saída seria subir
-      # `@vue/eslint-config-typescript` no MESMO PR. Não determinei se alguma
-      # 8.x relaxa esse teto — por isso fica como invariante registrada, e não
-      # como acoplamento imposto no agrupamento.
+      # `typescript` NÃO entra aqui: o major do compilador no cliente é
+      # ignorado (bloco `ignore` acima, mesmo padrão do zod). Quando o ignore
+      # cair, o par com o `@vue/eslint-config-typescript` sobe no MESMO PR —
+      # ver o comentário do bloco `ignore`. Não determinei se alguma 8.x do
+      # typescript-eslint relaxa esse teto.
       client-linting:
         patterns:
           - eslint
